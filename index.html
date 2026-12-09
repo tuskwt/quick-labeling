@@ -10,8 +10,10 @@
         href="https://www.smksukawatisragen.sch.id/media_library/images/276e52d7e3b9ac805b7b6504b56de5b8.png">
     <link rel="icon" type="image/png" sizes="16x16"
         href="https://www.smksukawatisragen.sch.id/media_library/images/276e52d7e3b9ac805b7b6504b56de5b8.png">
+
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://unpkg.com/docx@7.1.0/build/index.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -26,7 +28,7 @@
         }
 
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: 'Inter', 'Arial', sans-serif;
             background-color: #f3f4f6;
             margin: 0;
             padding: 0;
@@ -50,33 +52,29 @@
             box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
         }
 
-        /* Mobile Responsive Sync */
         @media (max-width: 640px) {
             :root {
-                --editor-font-size: 10px;
-                --editor-line-height: 16px;
+                --editor-font-size: 11px;
+                --editor-line-height: 18px;
             }
 
-            /* Stack header on small screens & CENTER items */
             header .container {
                 flex-direction: column;
                 gap: 8px;
                 align-items: center;
-                /* Center Logo */
                 padding-bottom: 8px;
             }
 
             header .container>div {
                 width: 100%;
                 justify-content: center;
-                /* Center Buttons */
                 flex-wrap: wrap;
             }
         }
 
         .line-numbers {
             flex-shrink: 0;
-            width: 1.8rem;
+            width: 2rem;
             background-color: #f9fafb;
             color: #9ca3af;
             text-align: right;
@@ -87,7 +85,7 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: var(--editor-font-size);
             line-height: var(--editor-line-height);
-            padding: 8px 4px 24px 0;
+            padding: 8px 6px 24px 0;
             box-sizing: border-box;
         }
 
@@ -101,7 +99,7 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: var(--editor-font-size);
             line-height: var(--editor-line-height);
-            padding: 8px 4px 24px 4px;
+            padding: 8px 6px 24px 6px;
             box-sizing: border-box;
             min-width: 0;
         }
@@ -114,38 +112,43 @@
             box-sizing: border-box;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .label-grid {
             display: grid;
             gap: 4mm;
-            width: 100%;
+            justify-content: center;
         }
 
         .label-card {
             border: 1px solid #000;
-            padding: 8px;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            aspect-ratio: 2/1;
             background-color: white;
             break-inside: avoid;
-            font-family: 'Arial', sans-serif;
+            overflow: hidden;
         }
 
         .label-name {
-            line-height: 1.1;
+            line-height: 1.2;
             margin-bottom: 4px;
             color: black;
+            word-break: break-word;
+            width: 100%;
         }
 
         .label-nis {
             font-weight: 600;
             color: black;
             letter-spacing: 0.5px;
+            width: 100%;
         }
 
         /* --- PRINT --- */
@@ -160,7 +163,8 @@
                 margin: 0;
             }
 
-            #app-ui {
+            #app-ui,
+            #toast-notification {
                 display: none !important;
             }
 
@@ -183,31 +187,39 @@
 
 <body>
 
+    <!-- Toast Notification -->
+    <div id="toast-notification"
+        class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+        <div id="toast-content"
+            class="bg-gray-800 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center gap-2">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-blue-400"></i>
+            <span id="toast-msg">Notifikasi</span>
+        </div>
+    </div>
+
     <!-- UI Wrapper -->
     <div id="app-ui" class="flex flex-col min-h-screen">
 
         <!-- HEADER -->
-        <header class="bg-gray-800 text-white sticky top-0 z-50 shadow-md">
-            <div class="container mx-auto px-4 py-3 flex sm:flex-row justify-between items-center bg-gray-800">
+        <header class="bg-gray-800 text-white sticky top-0 z-40 shadow-md">
+            <div class="container mx-auto px-4 py-3 flex sm:flex-row justify-between items-center">
                 <h1 class="text-lg md:text-xl font-bold flex items-center gap-2">
                     <i class="fa-solid fa-tags text-blue-400"></i> SKWT Label
                 </h1>
                 <div class="flex gap-2 w-full sm:w-auto justify-center sm:justify-end">
-                    <!-- NEW SKWT BUTTON -->
                     <a href="https://tuskwt.github.io"
-                        class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 transition text-white no-underline">
-                        <i class="fa-solid fa-globe"></i> SKWT
+                        class="bg-gray-700 hover:bg-gray-600 border border-gray-600 px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 transition text-white no-underline">
+                        <i class="fa-solid fa-globe text-red-400"></i> SKWT
                     </a>
-
-                    <button onclick="downloadDOCX()"
+                    <button id="btn-docx"
                         class="bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 transition">
                         <i class="fa-solid fa-file-word"></i> Word
                     </button>
-                    <button onclick="downloadPDF()"
+                    <button id="btn-pdf"
                         class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 transition">
                         <i class="fa-solid fa-file-pdf"></i> PDF
                     </button>
-                    <button onclick="window.print()"
+                    <button id="btn-print"
                         class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 transition">
                         <i class="fa-solid fa-print"></i> Cetak
                     </button>
@@ -219,61 +231,77 @@
         <section class="bg-gray-100 border-b border-gray-300 py-3 shadow-inner">
             <div class="container mx-auto px-2 md:px-4 space-y-3">
                 <!-- Row 1: Layout Config -->
-                <div class="grid grid-cols-2 md:flex md:flex-wrap gap-2 items-end">
+                <div class="grid grid-cols-2 sm:grid-cols-5 md:flex md:flex-wrap gap-2 items-end">
                     <div>
                         <label class="text-[10px] font-bold text-gray-500 block uppercase">Ukuran</label>
-                        <select id="cfgPaper" onchange="generatePreview()"
-                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
-                            <option value="F4" selected>F4</option>
-                            <option value="A4">A4</option>
+                        <select id="cfgPaper" data-config="paper" data-recalc="true"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800 bg-white">
+                            <option value="F4" selected>F4 (21.5 x 33 cm)</option>
+                            <option value="A4">A4 (21 x 29.7 cm)</option>
                         </select>
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-gray-500 block uppercase">Orientasi</label>
-                        <select id="cfgOrient" onchange="generatePreview()"
-                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
+                        <select id="cfgOrient" data-config="orient" data-recalc="true"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800 bg-white">
                             <option value="portrait">Portrait</option>
                             <option value="landscape">Landscape</option>
                         </select>
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-gray-500 block uppercase">Kolom</label>
-                        <select id="cfgCols" onchange="generatePreview()"
-                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
+                        <select id="cfgCols" data-config="cols" data-recalc="true"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800 bg-white">
+                            <option value="2">2 Kolom</option>
+                            <option value="3">3 Kolom</option>
+                            <option value="4">4 Kolom</option>
                         </select>
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Garis</label>
-                        <select id="cfgBorder" onchange="generatePreview()"
-                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
-                            <option value="dashed">Putus</option>
-                            <option value="solid">Solid</option>
-                            <option value="none">None</option>
+                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Baris (Row)</label>
+                        <select id="cfgRows" data-config="rows" data-recalc="true"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800 bg-white">
+                            <option value="auto" selected>Auto</option>
+                            <option value="2">2 Baris</option>
+                            <option value="3">3 Baris</option>
+                            <option value="4">4 Baris</option>
+                            <option value="5">5 Baris</option>
+                            <option value="6">6 Baris</option>
+                            <option value="7">7 Baris</option>
+                            <option value="8">8 Baris</option>
+                            <option value="9">9 Baris</option>
+                            <option value="10">10 Baris</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Garis Potong</label>
+                        <select id="cfgBorder" data-config="border"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800 bg-white">
+                            <option value="dashed">Putus-putus</option>
+                            <option value="solid">Solid (Penuh)</option>
+                            <option value="none">Tanpa Garis</option>
                         </select>
                     </div>
 
                     <!-- Actions -->
-                    <div class="col-span-2 md:col-span-0 flex gap-2 md:ml-auto">
-                        <button onclick="loadSampleData()"
-                            class="flex-1 md:flex-none bg-white border border-blue-400 text-blue-600 px-3 py-1.5 rounded text-[10px] font-bold hover:bg-blue-50">
-                            <i class="fa-solid fa-magic"></i> Contoh
+                    <div class="col-span-2 sm:col-span-5 md:col-span-0 flex flex-wrap gap-2 md:ml-auto">
+                        <button id="btn-sample"
+                            class="flex-1 md:flex-none bg-white border border-blue-400 text-blue-600 px-3 py-1.5 rounded text-[11px] font-bold hover:bg-blue-50 transition">
+                            <i class="fa-solid fa-magic"></i> Contoh Data
                         </button>
-                        <button onclick="clearData()"
-                            class="flex-1 md:flex-none bg-white border border-red-400 text-red-600 px-3 py-1.5 rounded text-[10px] font-bold hover:bg-red-50">
+                        <button id="btn-reset"
+                            class="flex-1 md:flex-none bg-white border border-red-400 text-red-600 px-3 py-1.5 rounded text-[11px] font-bold hover:bg-red-50 transition">
                             <i class="fa-solid fa-trash"></i> Reset
                         </button>
                     </div>
                 </div>
 
                 <!-- Row 2: Appearance Config -->
-                <div class="grid grid-cols-2 md:flex md:flex-wrap gap-2 items-end border-t pt-2 border-gray-200">
-                    <div class="w-full md:w-auto">
+                <div class="grid grid-cols-2 sm:grid-cols-6 md:flex md:flex-wrap gap-2 items-end border-t pt-2 border-gray-200">
+                    <div class="col-span-2 sm:col-span-1 md:w-auto">
                         <label class="text-[10px] font-bold text-gray-500 block uppercase">Font</label>
-                        <select id="cfgFont" onchange="generatePreview()"
-                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
+                        <select id="cfgFont" data-config="font"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800 bg-white">
                             <option value="Arial, sans-serif" selected>Arial</option>
                             <option value="'Times New Roman', serif">Times New Roman</option>
                             <option value="'Courier New', monospace">Courier New</option>
@@ -282,90 +310,122 @@
                         </select>
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Size Nama</label>
-                        <input type="number" id="cfgSizeName" value="26" onchange="generatePreview()"
-                            class="w-20 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
+                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Size Nama (px)</label>
+                        <input type="number" id="cfgSizeName" data-config="sizeName" value="24" min="8" max="72"
+                            class="w-full md:w-24 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Size NIS</label>
-                        <input type="number" id="cfgSizeNum" value="18" onchange="generatePreview()"
-                            class="w-20 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
+                        <label class="text-[10px] font-bold text-gray-500 block uppercase">Size NIS (px)</label>
+                        <input type="number" id="cfgSizeNum" data-config="sizeNum" value="16" min="8" max="60"
+                            class="w-full md:w-24 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
                     </div>
-
                     <div>
                         <label class="text-[10px] font-bold text-gray-500 block uppercase"
-                            title="Lebar Label (cm) - Mengubah ini akan mengabaikan kolom">Lebar (cm)</label>
-                        <input type="number" id="cfgWidth" min="1" step="0.1" onchange="generatePreview(true)"
-                            class="w-20 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800"
+                            title="Jarak ruang kosong dari teks ke garis batas (mm)">Margin Dalam (mm)</label>
+                        <input type="number" id="cfgPad" data-config="pad" value="6" min="1" max="25" step="0.5"
+                            class="w-full md:w-28 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-500 block uppercase"
+                            title="Lebar Label (cm)">Lebar (cm)</label>
+                        <input type="number" id="cfgWidth" data-config="width" min="1" step="0.1"
+                            class="w-full md:w-24 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800"
                             placeholder="Auto">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-gray-500 block uppercase"
                             title="Tinggi Label (cm)">Tinggi (cm)</label>
-                        <input type="number" id="cfgHeight" min="1" step="0.1" onchange="generatePreview(true)"
-                            class="w-20 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800"
+                        <input type="number" id="cfgHeight" data-config="height" min="1" step="0.1"
+                            class="w-full md:w-24 px-2 py-1.5 border border-gray-300 rounded text-xs font-bold text-gray-800"
                             placeholder="Auto">
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- EDITOR -->
-        <section class="bg-white py-2 md:py-3">
+        <!-- EDITOR & IMPORT SECTION -->
+        <section class="bg-white py-3 border-b border-gray-200">
             <div class="container mx-auto px-2 md:px-4">
-                <button onclick="generatePreview()"
-                    class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded font-bold shadow-md mb-3 flex justify-center items-center gap-2 transition active:scale-[0.99] uppercase text-sm">
-                    <i class="fa-solid fa-rotate"></i> Update Preview
-                </button>
 
-                <!-- 3 Columns forced -->
-                <div class="grid grid-cols-3 gap-1 md:gap-4 h-64 md:h-80">
+                <!-- Toolbar Import Excel / CSV (Opsional) -->
+                <div
+                    class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 mb-3 flex flex-col sm:flex-row justify-between items-center gap-2">
+                    <div class="flex items-center gap-2 text-emerald-800 text-xs">
+                        <i class="fa-solid fa-file-excel text-emerald-600 text-base"></i>
+                        <div>
+                            <span class="font-bold">Input Cepat via Excel / CSV (Opsional)</span>
+                            <p class="text-[11px] text-emerald-700">Unggah file <b>.xlsx / .csv</b> berisi kolom NAMA, NIS, NISN atau copas manual di bawah.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button id="btn-template" type="button"
+                            class="flex-1 sm:flex-none bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300 px-3 py-1.5 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-download"></i> Template
+                        </button>
+                        <label for="fileImport"
+                            class="flex-1 sm:flex-none cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-upload"></i> Upload Excel/CSV
+                        </label>
+                        <input type="file" id="fileImport" accept=".xlsx, .xls, .csv" class="hidden">
+                    </div>
+                </div>
+
+                <!-- 3 Columns Editor -->
+                <div class="grid grid-cols-3 gap-1.5 md:gap-4 h-64 md:h-72">
                     <div class="flex flex-col h-full overflow-hidden">
                         <label
-                            class="text-[9px] md:text-[10px] font-bold text-gray-500 text-center bg-gray-100 rounded-t py-1 border-x border-t">NAMA</label>
+                            class="text-[10px] font-bold text-gray-600 text-center bg-gray-100 rounded-t py-1 border-x border-t">NAMA SISWA</label>
                         <div class="editor-wrapper rounded-t-none">
                             <div id="linesName" class="line-numbers">1</div>
-                            <textarea id="inName" class="editor-textarea" placeholder="Nama..."
-                                spellcheck="false"></textarea>
+                            <textarea id="inName" data-field="name" class="editor-textarea"
+                                placeholder="Paste kolom Nama di sini..." spellcheck="false"></textarea>
                         </div>
                     </div>
                     <div class="flex flex-col h-full overflow-hidden">
                         <label
-                            class="text-[9px] md:text-[10px] font-bold text-gray-500 text-center bg-gray-100 rounded-t py-1 border-x border-t">NIS</label>
+                            class="text-[10px] font-bold text-gray-600 text-center bg-gray-100 rounded-t py-1 border-x border-t">NIS</label>
                         <div class="editor-wrapper rounded-t-none">
                             <div id="linesNIS" class="line-numbers">1</div>
-                            <textarea id="inNIS" class="editor-textarea" placeholder="NIS..."
-                                spellcheck="false"></textarea>
+                            <textarea id="inNIS" data-field="nis" class="editor-textarea"
+                                placeholder="Paste kolom NIS di sini..." spellcheck="false"></textarea>
                         </div>
                     </div>
                     <div class="flex flex-col h-full overflow-hidden">
                         <label
-                            class="text-[9px] md:text-[10px] font-bold text-gray-500 text-center bg-gray-100 rounded-t py-1 border-x border-t">NISN</label>
+                            class="text-[10px] font-bold text-gray-600 text-center bg-gray-100 rounded-t py-1 border-x border-t">NISN</label>
                         <div class="editor-wrapper rounded-t-none">
                             <div id="linesNISN" class="line-numbers">1</div>
-                            <textarea id="inNISN" class="editor-textarea" placeholder="NISN..."
-                                spellcheck="false"></textarea>
+                            <textarea id="inNISN" data-field="nisn" class="editor-textarea"
+                                placeholder="Paste kolom NISN di sini..." spellcheck="false"></textarea>
                         </div>
                     </div>
                 </div>
 
-                <div class="text-[10px] text-gray-400 text-right mt-1">
-                    Total Data: <span id="countDisplay">0</span>
+                <!-- Status & Manual Refresh Bar -->
+                <div class="flex justify-between items-center mt-2">
+                    <div class="text-xs text-gray-500">
+                        Total Data Valid: <span id="countDisplay" class="font-bold text-blue-600">0</span> label
+                        <span id="pageCountDisplay" class="text-gray-400 ml-1">(0 halaman)</span>
+                    </div>
+                    <button id="btn-preview"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded font-bold shadow-sm flex items-center gap-1.5 transition active:scale-[0.98] text-xs">
+                        <i class="fa-solid fa-rotate"></i> Perbarui Preview
+                    </button>
                 </div>
-
 
             </div>
         </section>
 
         <!-- PREVIEW -->
-        <section class="bg-gray-300 flex-grow py-8 min-h-[500px]">
+        <section class="bg-gray-300 flex-grow py-6 min-h-[500px] overflow-x-auto">
             <div class="container mx-auto px-4 flex flex-col items-center">
                 <h2
-                    class="text-sm font-bold text-gray-500 mb-4 uppercase tracking-widest bg-white px-2 py-0.5 rounded shadow-sm opacity-60">
-                    Result Preview</h2>
-                <div id="preview-anchor">
+                    class="text-xs font-bold text-gray-600 mb-4 uppercase tracking-widest bg-white px-3 py-1 rounded-full shadow-sm">
+                    Live Preview Cetakan
+                </h2>
+                <div id="preview-anchor" class="w-full">
                     <div class="text-center text-gray-500 py-10 opacity-70">
-                        <p>Klik tombol <b>UPDATE PREVIEW</b> di atas</p>
+                        <p>Masukkan data atau unggah Excel/CSV untuk melihat hasil label</p>
                     </div>
                 </div>
             </div>
@@ -373,303 +433,652 @@
 
     </div>
 
-    <!-- PRINT CONTAINER (Static for Logic) -->
+    <!-- PRINT CONTAINER -->
     <div id="print-root" style="display:none;"></div>
 
     <script>
-        // --- STATE ---
-        const inputs = {
-            name: document.getElementById('inName'),
-            nis: document.getElementById('inNIS'),
-            nisn: document.getElementById('inNISN')
-        };
-        const lines = {
-            name: document.getElementById('linesName'),
-            nis: document.getElementById('linesNIS'),
-            nisn: document.getElementById('linesNISN')
-        };
-        const config = {
-            paper: document.getElementById('cfgPaper'),
-            orient: document.getElementById('cfgOrient'),
-            cols: document.getElementById('cfgCols'),
-            border: document.getElementById('cfgBorder'),
-            sizeName: document.getElementById('cfgSizeName'),
-            sizeNum: document.getElementById('cfgSizeNum'),
-            font: document.getElementById('cfgFont'),
-            width: document.getElementById('cfgWidth'),
-            height: document.getElementById('cfgHeight')
-        };
+        /**
+         * SKWT Label Generator - Modular Architecture
+         */
+        const LabelApp = (() => {
+            const STORAGE_KEY = 'skwt_label_state_v4';
+            let parsedData = [];
+            let debounceTimer = null;
+            let isSyncingScroll = false;
+            let resetConfirmTimer = null;
 
-        let parsedData = [];
-
-        // --- EDITOR LOGIC ---
-        function updateLines(key) {
-            const val = inputs[key].value;
-            const count = val.split('\n').length;
-            const dispCount = Math.max(count, 50);
-            const arr = Array.from({ length: dispCount }, (_, i) => i + 1);
-            lines[key].innerHTML = arr.join('\n');
-        }
-        function syncScroll(key) { lines[key].scrollTop = inputs[key].scrollTop; }
-        Object.keys(inputs).forEach(key => {
-            const el = inputs[key];
-            el.addEventListener('input', () => { updateLines(key); updateCount(); });
-            el.addEventListener('scroll', () => syncScroll(key));
-            updateLines(key);
-        });
-        function updateCount() {
-            const count = inputs.name.value.trim() ? inputs.name.value.split('\n').length : 0;
-            document.getElementById('countDisplay').innerText = count;
-        }
-
-        // --- DATA PARSING ---
-        function parseData() {
-            const rawNames = inputs.name.value.split('\n');
-            const rawNIS = inputs.nis.value.split('\n');
-            const rawNISN = inputs.nisn.value.split('\n');
-            const max = Math.max(rawNames.length, rawNIS.length, rawNISN.length);
-            parsedData = [];
-            for (let i = 0; i < max; i++) {
-                const n = rawNames[i]?.trim();
-                const ni = rawNIS[i]?.trim();
-                const nn = rawNISN[i]?.trim();
-                if (n || ni || nn) parsedData.push({ name: n || '', nis: ni || '', nisn: nn || '' });
-            }
-        }
-        function getBottomText(item) {
-            if (item.nis && item.nisn) return `${item.nis} / ${item.nisn}`;
-            return item.nis || item.nisn || '';
-        }
-
-        // --- GEOMETRIC CALCULATOR ---
-        function calculatePageCapacity(forceRecalc = false) {
-            const paper = config.paper.value;
-            const orient = config.orient.value;
-            const cols = parseInt(config.cols.value);
-            let pageW = (paper === 'F4') ? 215 : 210;
-            let pageH = (paper === 'F4') ? 330 : 297;
-            if (orient === 'landscape') { [pageW, pageH] = [pageH, pageW]; }
-
-            const autoCardW = (pageW - 40 - (cols - 1) * 4) / cols;
-            const autoCardH = autoCardW / 2;
-
-            let finalW = autoCardW;
-            let finalH = autoCardH;
-
-            if (forceRecalc) {
-                config.width.value = (autoCardW / 10).toFixed(2);
-                config.height.value = (autoCardH / 10).toFixed(2);
-            } else {
-                if (config.width.value) finalW = parseFloat(config.width.value) * 10;
-                if (config.height.value) finalH = parseFloat(config.height.value) * 10;
-            }
-
-            const maxRows = Math.floor((pageH - 40 + 4 + 0.1) / (finalH + 4));
-
-            return {
-                itemsPerPage: Math.max(1, maxRows) * cols,
-                cssWidth: pageW + 'mm',
-                cssHeight: pageH + 'mm',
-                cardWidth: finalW,
-                cardHeight: finalH
+            const dom = {
+                inputs: {
+                    name: document.getElementById('inName'),
+                    nis: document.getElementById('inNIS'),
+                    nisn: document.getElementById('inNISN')
+                },
+                lines: {
+                    name: document.getElementById('linesName'),
+                    nis: document.getElementById('linesNIS'),
+                    nisn: document.getElementById('linesNISN')
+                },
+                config: {
+                    paper: document.getElementById('cfgPaper'),
+                    orient: document.getElementById('cfgOrient'),
+                    cols: document.getElementById('cfgCols'),
+                    rows: document.getElementById('cfgRows'),
+                    border: document.getElementById('cfgBorder'),
+                    font: document.getElementById('cfgFont'),
+                    sizeName: document.getElementById('cfgSizeName'),
+                    sizeNum: document.getElementById('cfgSizeNum'),
+                    pad: document.getElementById('cfgPad'),
+                    width: document.getElementById('cfgWidth'),
+                    height: document.getElementById('cfgHeight')
+                },
+                countDisplay: document.getElementById('countDisplay'),
+                pageCountDisplay: document.getElementById('pageCountDisplay'),
+                previewAnchor: document.getElementById('preview-anchor'),
+                printRoot: document.getElementById('print-root'),
+                fileImport: document.getElementById('fileImport')
             };
-        }
 
-        function generatePreview(isManual = false) {
-            const activeId = document.activeElement ? document.activeElement.id : '';
-            const forceRecalc = ['cfgPaper', 'cfgOrient', 'cfgCols'].includes(activeId);
+            // --- NOTIFIKASI TOAST ---
+            function showToast(msg, type = 'info') {
+                const toast = document.getElementById('toast-notification');
+                const icon = document.getElementById('toast-icon');
+                const text = document.getElementById('toast-msg');
 
-            parseData();
-            const anchor = document.getElementById('preview-anchor');
-            anchor.innerHTML = '';
-            if (parsedData.length === 0) {
-                anchor.innerHTML = '<div class="text-center text-gray-500 py-10 opacity-70"><p>Data Kosong...</p></div>';
-                calculatePageCapacity(forceRecalc);
-                return;
+                text.textContent = msg;
+                icon.className = type === 'success'
+                    ? 'fa-solid fa-circle-check text-emerald-400'
+                    : type === 'error'
+                        ? 'fa-solid fa-circle-exclamation text-red-400'
+                        : 'fa-solid fa-circle-info text-blue-400';
+
+                toast.classList.remove('hidden');
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                }, 10);
+
+                clearTimeout(toast._hideTimer);
+                toast._hideTimer = setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.classList.add('hidden'), 300);
+                }, 3500);
             }
-            const capacity = calculatePageCapacity(forceRecalc);
-            const orient = config.orient.value;
-            const cols = parseInt(config.cols.value);
-            const totalPages = Math.ceil(parsedData.length / capacity.itemsPerPage);
 
-            const fontVal = config.font.value;
-
-            const docFragment = document.createDocumentFragment();
-            for (let p = 0; p < totalPages; p++) {
-                const sheet = document.createElement('div');
-                sheet.className = `sheet ${orient}`;
-                sheet.style.width = capacity.cssWidth;
-                sheet.style.minHeight = capacity.cssHeight;
-                const grid = document.createElement('div');
-                grid.className = `label-grid`;
-                grid.style.gridTemplateColumns = `repeat(${cols}, max-content)`;
-                grid.style.justifyContent = 'space-between';
-
-                parsedData.slice(p * capacity.itemsPerPage, (p + 1) * capacity.itemsPerPage).forEach(item => {
-                    const card = document.createElement('div');
-                    card.className = 'label-card';
-                    card.style.fontFamily = fontVal;
-                    card.style.width = `${capacity.cardWidth}mm`;
-                    card.style.height = `${capacity.cardHeight}mm`;
-                    card.style.padding = '2mm';
-
-                    if (config.border.value === 'none') card.style.border = 'none';
-                    else if (config.border.value === 'dashed') card.style.borderStyle = 'dashed';
-                    else card.style.borderStyle = 'solid';
-
-                    card.innerHTML = `
-                    <div class="label-name" style="font-size: ${config.sizeName.value}px; font-weight:800;">${item.name}</div>
-                    <div class="label-nis" style="font-size: ${config.sizeNum.value}px; font-weight:600;">${getBottomText(item)}</div>
-                `;
-                    grid.appendChild(card);
-                });
-                sheet.appendChild(grid);
-                docFragment.appendChild(sheet);
-            }
-            anchor.appendChild(docFragment);
-            const printRoot = document.getElementById('print-root');
-            printRoot.innerHTML = '';
-            printRoot.appendChild(anchor.cloneNode(true));
-        }
-
-        // --- DOCX DOWNLOAD ---
-        function downloadDOCX() {
-            parseData();
-            if (parsedData.length === 0) return alert("Data Kosong!");
-
-            const activeId = document.activeElement ? document.activeElement.id : '';
-            const forceRecalc = ['cfgPaper', 'cfgOrient', 'cfgCols'].includes(activeId);
-            const capacity = calculatePageCapacity(forceRecalc);
-
-            const { Document, Packer, Paragraph, Table, TableRow, TableCell, WidthType, BorderStyle, TextRun, AlignmentType, PageOrientation, VerticalAlign } = docx;
-            const colCount = parseInt(config.cols.value);
-            const orient = config.orient.value;
-            const paper = config.paper.value;
-
-            const mmToTwip = 56.6929; // 1mm = 56.7 twips
-            let pW = (paper === 'F4' ? 215 : 210) * mmToTwip;
-            let pH = (paper === 'F4' ? 330 : 297) * mmToTwip;
-            if (orient === 'landscape') [pW, pH] = [pH, pW];
-
-            const rows = [];
-            let cells = [];
-
-            // Extract Font Name from value (remove backup fonts)
-            // e.g., "Arial, sans-serif" -> "Arial"
-            let userFontRaw = config.font.value.split(',')[0].replace(/['"]/g, '').trim();
-            const fontFace = userFontRaw || "Arial";
-
-            // Convert Sizes
-            // DOCX 'size' is in half-points (1/144 inch).
-            // Web px is ~1/96 inch.
-            // 1px ≈ 0.75pt.
-            // docxSize = px * 0.75 * 2 = px * 1.5.
-            const sizeName = Math.round(config.sizeName.value * 1.5);
-            const sizeNum = Math.round(config.sizeNum.value * 1.5);
-
-            // Convert Padding to Twips
-            const padTwips = Math.round(2 * mmToTwip);
-
-            // Fixed Cell Width based on Label Size
-            const cellWidthTwips = capacity.cardWidth * mmToTwip;
-            const cellHeightTwips = capacity.cardHeight * mmToTwip;
-
-            parsedData.forEach((item, i) => {
-                cells.push(new TableCell({
-                    verticalAlign: VerticalAlign.CENTER,
-                    margins: { top: padTwips, bottom: padTwips, left: padTwips, right: padTwips },
-                    children: [
-                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: item.name, bold: true, size: sizeName, font: fontFace })] }),
-                        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: getBottomText(item), bold: true, size: sizeNum, font: fontFace })] })
-                    ],
-                    borders: config.border.value === 'none' ? { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } }
-                        : { top: { style: BorderStyle.SINGLE }, bottom: { style: BorderStyle.SINGLE }, left: { style: BorderStyle.SINGLE }, right: { style: BorderStyle.SINGLE } },
-                    width: { size: cellWidthTwips, type: WidthType.DXA }
-                }));
-                if (cells.length === colCount || i === parsedData.length - 1) {
-                    while (cells.length < colCount) cells.push(new TableCell({ children: [], width: { size: cellWidthTwips, type: WidthType.DXA } }));
-                    rows.push(new TableRow({ children: cells, height: { value: cellHeightTwips, rule: 'exact' } }));
-                    cells = [];
+            // --- STORAGE (AUTO-SAVE) ---
+            function saveState() {
+                try {
+                    const state = {
+                        data: {
+                            name: dom.inputs.name.value,
+                            nis: dom.inputs.nis.value,
+                            nisn: dom.inputs.nisn.value
+                        },
+                        cfg: {}
+                    };
+                    Object.keys(dom.config).forEach(k => {
+                        state.cfg[k] = dom.config[k].value;
+                    });
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.warn('Gagal menyimpan state ke localStorage:', e);
                 }
-            });
+            }
 
-            const doc = new Document({
-                sections: [{
-                    properties: {
-                        page: { size: { width: pW, height: pH, orientation: orient === 'landscape' ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT }, margin: { top: 10 * mmToTwip, bottom: 10 * mmToTwip, left: 10 * mmToTwip, right: 10 * mmToTwip } }
-                    },
-                    children: [new Table({ rows: rows })]
-                }]
-            });
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return false;
+                    const state = JSON.parse(raw);
 
-            Packer.toBlob(doc).then(blob => saveAs(blob, `Label_${paper}.docx`));
-        }
+                    if (state.cfg) {
+                        Object.keys(state.cfg).forEach(k => {
+                            if (dom.config[k]) dom.config[k].value = state.cfg[k];
+                        });
+                    }
+                    if (state.data) {
+                        dom.inputs.name.value = state.data.name || '';
+                        dom.inputs.nis.value = state.data.nis || '';
+                        dom.inputs.nisn.value = state.data.nisn || '';
+                    }
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
 
-        // --- PDF DOWNLOAD (BODY SWAP STRATEGY) ---
-        function downloadPDF() {
-            generatePreview();
-            const element = document.getElementById('print-root');
-            if (!element.childNodes.length) return alert("Data Kosong!");
+            // --- EDITOR & LINE NUMBERS ---
+            function updateLineNumbers(key) {
+                const count = dom.inputs[key].value.split('\n').length;
+                const displayCount = Math.max(count, 40);
+                dom.lines[key].textContent = Array.from({ length: displayCount }, (_, i) => i + 1).join('\n');
+            }
 
-            const btn = document.querySelector('button[onclick="downloadPDF()"]');
-            const oldText = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading...';
-            btn.disabled = true;
+            function updateAllLineNumbers() {
+                Object.keys(dom.inputs).forEach(updateLineNumbers);
+            }
 
-            const appUi = document.getElementById('app-ui');
-            appUi.style.display = 'none';
+            function handleSyncedScroll(sourceKey) {
+                if (isSyncingScroll) return;
+                isSyncingScroll = true;
 
-            element.style.display = 'block';
-            element.style.background = 'white';
-            // RESET MARGINS FOR CAPTURE
-            const sheets = element.querySelectorAll('.sheet');
-            sheets.forEach((s) => {
-                s.style.margin = '0';
-                s.style.boxShadow = 'none';
-                s.style.marginBottom = '0';
-            });
-
-            const paper = config.paper.value;
-            const orient = config.orient.value;
-            const format = (paper === 'F4') ? [215, 330] : 'a4';
-
-            const opt = {
-                margin: 0,
-                filename: `Label_${paper}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
-                jsPDF: { unit: 'mm', format: format, orientation: orient }
-            };
-
-            if (orient === 'landscape') opt.jsPDF.orientation = 'l';
-
-            setTimeout(() => {
-                html2pdf().set(opt).from(element).save().then(() => {
-                    element.style.display = 'none';
-                    appUi.style.display = 'flex';
-                    btn.innerHTML = oldText;
-                    btn.disabled = false;
-                }).catch(err => {
-                    console.error(err);
-                    alert("Gagal.");
-                    element.style.display = 'none';
-                    appUi.style.display = 'flex';
-                    btn.innerHTML = oldText;
-                    btn.disabled = false;
+                const scrollTop = dom.inputs[sourceKey].scrollTop;
+                Object.keys(dom.inputs).forEach(key => {
+                    dom.lines[key].scrollTop = scrollTop;
+                    if (key !== sourceKey) {
+                        dom.inputs[key].scrollTop = scrollTop;
+                    }
                 });
-            }, 500);
-        }
 
-        // Utils
-        function clearData() { if (confirm("Hapus?")) { Object.values(inputs).forEach(el => el.value = ''); Object.keys(inputs).forEach(k => updateLines(k)); generatePreview(); updateCount(); } }
-        function loadSampleData() {
-            inputs.name.value = "AHMAD FAUZI\nBUDI SANTOSO\nCITRA LESTARI\nDEDI KURNIAWAN\nEKA PUTRI\nFAJAR SIDIK\nGITA GUTAWA\nHADI SUTOYO\nINDRA BEKTI\nJOKO WIDODO\nKARTINI\nLILIS SURYANI\nMAMAN SUHERMAN\nNANA MIRDAD\nOPICK TOMBO ATI\nPUTRI ARIANI\nQUEEN LATIFAH\nRAFFI AHMAD";
-            inputs.nis.value = "1001\n1002\n1003\n1004\n1005\n1006\n1007\n1008\n1009\n1010\n1011\n1012\n1013\n1014\n1015\n1016\n1017\n1018";
-            inputs.nisn.value = "0012345678\n0012345679\n0012345680\n-\n0012345682\n0012345683\n0012345684\n0012345685\n008\n009\n010\n011\n012\n013\n014\n015\n016\n017";
-            Object.keys(inputs).forEach(k => { updateLines(k); inputs[k].scrollTop = 0; });
-            generatePreview(); updateCount(); document.getElementById('preview-anchor').scrollIntoView({ behavior: 'smooth' });
-        }
-        window.addEventListener('beforeprint', generatePreview);
+                requestAnimationFrame(() => {
+                    isSyncingScroll = false;
+                });
+            }
+
+            // --- PARSING DATA ---
+            function parseData() {
+                const rawNames = dom.inputs.name.value.split('\n');
+                const rawNIS = dom.inputs.nis.value.split('\n');
+                const rawNISN = dom.inputs.nisn.value.split('\n');
+                const max = Math.max(rawNames.length, rawNIS.length, rawNISN.length);
+
+                parsedData = [];
+                for (let i = 0; i < max; i++) {
+                    const name = (rawNames[i] || '').trim();
+                    const nis = (rawNIS[i] || '').trim();
+                    const nisn = (rawNISN[i] || '').trim();
+                    if (name || nis || nisn) {
+                        parsedData.push({ name, nis, nisn });
+                    }
+                }
+                dom.countDisplay.textContent = parsedData.length;
+                return parsedData;
+            }
+
+            function getBottomText(item) {
+                if (item.nis && item.nisn) return `${item.nis} / ${item.nisn}`;
+                return item.nis || item.nisn || '';
+            }
+
+            // --- IMPORT EXCEL / CSV ---
+            function handleFileImport(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                if (typeof XLSX === 'undefined') {
+                    showToast('Library Excel gagal dimuat. Periksa koneksi internet Anda lalu refresh halaman.', 'error');
+                    dom.fileImport.value = '';
+                    return;
+                }
+
+                showToast('Membaca file...', 'info');
+
+                const reader = new FileReader();
+
+                reader.onerror = function () {
+                    showToast('Browser gagal membaca file dari perangkat.', 'error');
+                    dom.fileImport.value = '';
+                };
+
+                reader.onload = function (e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+
+                        if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+                            showToast('File Excel tidak memiliki sheet.', 'error');
+                            return;
+                        }
+
+                        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                        const nonEmptyRows = rows.filter(r => Array.isArray(r) && r.some(cell => String(cell).trim() !== ''));
+
+                        if (nonEmptyRows.length === 0) {
+                            showToast('Isi sheet pertama kosong.', 'error');
+                            return;
+                        }
+
+                        let nameIdx = 0, nisIdx = 1, nisnIdx = 2;
+                        let startRow = 0;
+
+                        for (let r = 0; r < Math.min(5, nonEmptyRows.length); r++) {
+                            const rowLower = nonEmptyRows[r].map(cell => String(cell).trim().toLowerCase());
+                            const hasHeader = rowLower.some(h => ['nama', 'nama siswa', 'nama lengkap', 'nis', 'nisn'].includes(h));
+
+                            if (hasHeader) {
+                                startRow = r + 1;
+                                const foundName = rowLower.findIndex(h => h.includes('nama'));
+                                const foundNis = rowLower.findIndex(h => h === 'nis' || h === 'no induk' || h === 'nomor induk');
+                                const foundNisn = rowLower.findIndex(h => h.includes('nisn'));
+
+                                if (foundName !== -1) nameIdx = foundName;
+                                if (foundNis !== -1) nisIdx = foundNis;
+                                if (foundNisn !== -1) nisnIdx = foundNisn;
+                                break;
+                            }
+                        }
+
+                        const names = [], niss = [], nisns = [];
+                        for (let i = startRow; i < nonEmptyRows.length; i++) {
+                            const row = nonEmptyRows[i];
+                            const n = String(row[nameIdx] ?? '').trim();
+                            const ni = String(row[nisIdx] ?? '').trim();
+                            const nn = String(row[nisnIdx] ?? '').trim();
+
+                            if (n || ni || nn) {
+                                names.push(n);
+                                niss.push(ni);
+                                nisns.push(nn);
+                            }
+                        }
+
+                        if (names.length === 0) {
+                            showToast('Data siswa tidak ditemukan. Pastikan kolom NAMA, NIS, NISN terisi.', 'error');
+                            return;
+                        }
+
+                        dom.inputs.name.value = names.join('\n');
+                        dom.inputs.nis.value = niss.join('\n');
+                        dom.inputs.nisn.value = nisns.join('\n');
+
+                        updateAllLineNumbers();
+                        generatePreview(false);
+                        saveState();
+                        showToast(`Berhasil mengimpor ${names.length} data dari ${file.name}!`, 'success');
+                    } catch (err) {
+                        console.error('Detail Error Import:', err);
+                        showToast('Error: ' + (err.message || 'Format file tidak didukung.'), 'error');
+                    } finally {
+                        dom.fileImport.value = '';
+                    }
+                };
+
+                reader.readAsArrayBuffer(file);
+            }
+
+            function downloadTemplateExcel() {
+                if (typeof XLSX === 'undefined') {
+                    showToast('Library Excel belum siap. Periksa koneksi internet Anda.', 'error');
+                    return;
+                }
+                const sampleRows = [
+                    ['NAMA', 'NIS', 'NISN'],
+                    ['AHMAD FAUZI', '1001', '0012345678'],
+                    ['BUDI SANTOSO', '1002', '0012345679'],
+                    ['CITRA LESTARI', '1003', '0012345680']
+                ];
+                const ws = XLSX.utils.aoa_to_sheet(sampleRows);
+                ws['!cols'] = [{ wch: 25 }, { wch: 12 }, { wch: 15 }];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Data_Label');
+                XLSX.writeFile(wb, 'Template_SKWT_Label.xlsx');
+                showToast('Template Excel berhasil diunduh.', 'success');
+            }
+
+            // --- GEOMETRIC CALCULATOR & PREVIEW ---
+            function calculatePageCapacity(forceRecalc = false) {
+                const paper = dom.config.paper.value;
+                const orient = dom.config.orient.value;
+                const cols = parseInt(dom.config.cols.value, 10) || 2;
+                const rowsCfg = dom.config.rows.value;
+
+                let pageW = (paper === 'F4') ? 215 : 210;
+                let pageH = (paper === 'F4') ? 330 : 297;
+                if (orient === 'landscape') {
+                    [pageW, pageH] = [pageH, pageW];
+                }
+
+                const usableW = pageW - 20;
+                const usableH = pageH - 20;
+                const gap = 4;
+
+                const autoCardW = (usableW - (cols - 1) * gap) / cols;
+                let autoCardH = autoCardW / 2;
+
+                if (rowsCfg !== 'auto') {
+                    const targetRows = parseInt(rowsCfg, 10) || 1;
+                    autoCardH = (usableH - (targetRows - 1) * gap) / targetRows;
+                }
+
+                // Truncate ke 2 desimal (dalam cm) agar tidak melampaui tinggi/lebar halaman saat dibulatkan
+                const truncateCm = (mmVal) => Math.floor((mmVal / 10) * 100) / 100;
+
+                let finalW = truncateCm(autoCardW) * 10;
+                let finalH = truncateCm(autoCardH) * 10;
+
+                if (forceRecalc) {
+                    dom.config.width.value = truncateCm(autoCardW).toFixed(2);
+                    dom.config.height.value = truncateCm(autoCardH).toFixed(2);
+                } else {
+                    if (dom.config.width.value) finalW = parseFloat(dom.config.width.value) * 10;
+                    if (dom.config.height.value) finalH = parseFloat(dom.config.height.value) * 10;
+                }
+
+                const maxRows = Math.max(1, Math.floor((usableH + gap + 0.1) / (finalH + gap)));
+
+                return {
+                    itemsPerPage: maxRows * cols,
+                    cssWidth: pageW + 'mm',
+                    cssHeight: pageH + 'mm',
+                    cardWidth: finalW,
+                    cardHeight: finalH
+                };
+            }
+
+            function generatePreview(forceRecalc = false) {
+                parseData();
+                const capacity = calculatePageCapacity(forceRecalc);
+                dom.previewAnchor.innerHTML = '';
+
+                if (parsedData.length === 0) {
+                    dom.pageCountDisplay.textContent = '(0 halaman)';
+                    dom.previewAnchor.innerHTML = `
+                        <div class="text-center text-gray-500 py-12 opacity-75">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                            <p class="text-sm">Data masih kosong. Paste data atau upload Excel/CSV di atas.</p>
+                        </div>`;
+                    return;
+                }
+
+                const orient = dom.config.orient.value;
+                const cols = parseInt(dom.config.cols.value, 10) || 2;
+                const totalPages = Math.ceil(parsedData.length / capacity.itemsPerPage);
+                const fontVal = dom.config.font.value;
+                const borderStyle = dom.config.border.value;
+                const sizeName = dom.config.sizeName.value;
+                const sizeNum = dom.config.sizeNum.value;
+                const padMm = parseFloat(dom.config.pad.value) || 6;
+
+                dom.pageCountDisplay.textContent = `(${totalPages} halaman)`;
+
+                const docFragment = document.createDocumentFragment();
+                for (let p = 0; p < totalPages; p++) {
+                    const sheet = document.createElement('div');
+                    sheet.className = `sheet ${orient}`;
+                    sheet.style.width = capacity.cssWidth;
+                    sheet.style.minHeight = capacity.cssHeight;
+
+                    const grid = document.createElement('div');
+                    grid.className = 'label-grid';
+                    grid.style.gridTemplateColumns = `repeat(${cols}, max-content)`;
+                    grid.style.justifyContent = 'center';
+
+                    const pageItems = parsedData.slice(p * capacity.itemsPerPage, (p + 1) * capacity.itemsPerPage);
+                    pageItems.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'label-card';
+                        card.style.fontFamily = fontVal;
+                        card.style.width = `${capacity.cardWidth}mm`;
+                        card.style.height = `${capacity.cardHeight}mm`;
+                        card.style.padding = `${padMm}mm`;
+
+                        if (borderStyle === 'none') card.style.border = 'none';
+                        else card.style.borderStyle = borderStyle;
+
+                        const nameDiv = document.createElement('div');
+                        nameDiv.className = 'label-name';
+                        nameDiv.style.fontSize = `${sizeName}px`;
+                        nameDiv.style.fontWeight = '800';
+                        nameDiv.textContent = item.name;
+
+                        const nisDiv = document.createElement('div');
+                        nisDiv.className = 'label-nis';
+                        nisDiv.style.fontSize = `${sizeNum}px`;
+                        nisDiv.style.fontWeight = '600';
+                        nisDiv.textContent = getBottomText(item);
+
+                        card.appendChild(nameDiv);
+                        card.appendChild(nisDiv);
+                        grid.appendChild(card);
+                    });
+
+                    sheet.appendChild(grid);
+                    docFragment.appendChild(sheet);
+                }
+
+                dom.previewAnchor.appendChild(docFragment);
+                dom.printRoot.innerHTML = '';
+                dom.printRoot.appendChild(dom.previewAnchor.cloneNode(true));
+            }
+
+            function schedulePreview(forceRecalc = false) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    generatePreview(forceRecalc);
+                    saveState();
+                }, 250);
+            }
+
+            // --- EXPORT DOCX ---
+            function downloadDOCX() {
+                parseData();
+                if (parsedData.length === 0) return showToast('Data masih kosong!', 'error');
+
+                const capacity = calculatePageCapacity(false);
+                const { Document, Packer, Paragraph, Table, TableRow, TableCell, WidthType, BorderStyle, TextRun, AlignmentType, PageOrientation, VerticalAlign } = docx;
+
+                const colCount = parseInt(dom.config.cols.value, 10) || 2;
+                const orient = dom.config.orient.value;
+                const paper = dom.config.paper.value;
+
+                const mmToTwip = 56.6929;
+                let pW = (paper === 'F4' ? 215 : 210) * mmToTwip;
+                let pH = (paper === 'F4' ? 330 : 297) * mmToTwip;
+                if (orient === 'landscape') [pW, pH] = [pH, pW];
+
+                const userFontRaw = dom.config.font.value.split(',')[0].replace(/['"]/g, '').trim();
+                const fontFace = userFontRaw || 'Arial';
+
+                const sizeName = Math.round(dom.config.sizeName.value * 1.5);
+                const sizeNum = Math.round(dom.config.sizeNum.value * 1.5);
+                const padMm = parseFloat(dom.config.pad.value) || 6;
+                const padTwips = Math.round(padMm * mmToTwip);
+                const cellWidthTwips = Math.round(capacity.cardWidth * mmToTwip);
+                const cellHeightTwips = Math.round(capacity.cardHeight * mmToTwip);
+
+                const borderMode = dom.config.border.value;
+                const docxBorderStyle = borderMode === 'none'
+                    ? BorderStyle.NONE
+                    : (borderMode === 'dashed' ? BorderStyle.DASHED : BorderStyle.SINGLE);
+
+                const cellBorders = {
+                    top: { style: docxBorderStyle },
+                    bottom: { style: docxBorderStyle },
+                    left: { style: docxBorderStyle },
+                    right: { style: docxBorderStyle }
+                };
+
+                const rows = [];
+                let cells = [];
+
+                parsedData.forEach((item, i) => {
+                    cells.push(new TableCell({
+                        verticalAlign: VerticalAlign.CENTER,
+                        margins: { top: padTwips, bottom: padTwips, left: padTwips, right: padTwips },
+                        children: [
+                            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: item.name, bold: true, size: sizeName, font: fontFace })] }),
+                            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: getBottomText(item), bold: true, size: sizeNum, font: fontFace })] })
+                        ],
+                        borders: cellBorders,
+                        width: { size: cellWidthTwips, type: WidthType.DXA }
+                    }));
+
+                    if (cells.length === colCount || i === parsedData.length - 1) {
+                        while (cells.length < colCount) {
+                            cells.push(new TableCell({ children: [], width: { size: cellWidthTwips, type: WidthType.DXA } }));
+                        }
+                        rows.push(new TableRow({ children: cells, height: { value: cellHeightTwips, rule: 'exact' } }));
+                        cells = [];
+                    }
+                });
+
+                const doc = new Document({
+                    sections: [{
+                        properties: {
+                            page: {
+                                size: {
+                                    width: pW,
+                                    height: pH,
+                                    orientation: orient === 'landscape' ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT
+                                },
+                                margin: { top: 10 * mmToTwip, bottom: 10 * mmToTwip, left: 10 * mmToTwip, right: 10 * mmToTwip }
+                            }
+                        },
+                        children: [new Table({ alignment: AlignmentType.CENTER, rows })]
+                    }]
+                });
+
+                Packer.toBlob(doc).then(blob => {
+                    saveAs(blob, `Label_${paper}.docx`);
+                    showToast('File Word (.docx) berhasil diunduh.', 'success');
+                });
+            }
+
+            // --- EXPORT PDF ---
+            function downloadPDF() {
+                generatePreview(false);
+                if (parsedData.length === 0) return showToast('Data masih kosong!', 'error');
+
+                const btn = document.getElementById('btn-pdf');
+                const oldHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Proses...';
+                btn.disabled = true;
+
+                const appUi = document.getElementById('app-ui');
+                appUi.style.display = 'none';
+
+                dom.printRoot.style.display = 'block';
+                dom.printRoot.style.background = 'white';
+
+                dom.printRoot.querySelectorAll('.sheet').forEach(s => {
+                    s.style.margin = '0';
+                    s.style.boxShadow = 'none';
+                });
+
+                const paper = dom.config.paper.value;
+                const orient = dom.config.orient.value;
+                const format = (paper === 'F4') ? [215, 330] : 'a4';
+
+                const opt = {
+                    margin: 0,
+                    filename: `Label_${paper}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
+                    jsPDF: { unit: 'mm', format: format, orientation: orient === 'landscape' ? 'l' : 'p' }
+                };
+
+                setTimeout(() => {
+                    html2pdf().set(opt).from(dom.printRoot).save().then(() => {
+                        dom.printRoot.style.display = 'none';
+                        appUi.style.display = 'flex';
+                        btn.innerHTML = oldHTML;
+                        btn.disabled = false;
+                        showToast('File PDF berhasil diunduh.', 'success');
+                    }).catch(err => {
+                        console.error(err);
+                        showToast('Gagal membuat PDF.', 'error');
+                        dom.printRoot.style.display = 'none';
+                        appUi.style.display = 'flex';
+                        btn.innerHTML = oldHTML;
+                        btn.disabled = false;
+                    });
+                }, 300);
+            }
+
+            // --- UTILITIES ---
+            function loadSampleData() {
+                dom.inputs.name.value = "AVRIDO NARENDRA EKA ASMARAKUSUMA\nBUDI SANTOSO\nCITRA LESTARI\nDEDI KURNIAWAN\nEKA PUTRI\nFAJAR SIDIK\nGITA GUTAWA\nHADI SUTOYO\nINDRA BEKTI\nJOKO WIDODO\nKARTINI\nLILIS SURYANI\nMAMAN SUHERMAN\nNANA MIRDAD\nOPICK TOMBO ATI\nPUTRI ARIANI\nQUEEN LATIFAH\nRAFFI AHMAD";
+                dom.inputs.nis.value = "16214\n1002\n1003\n1004\n1005\n1006\n1007\n1008\n1009\n1010\n1011\n1012\n1013\n1014\n1015\n1016\n1017\n1018";
+                dom.inputs.nisn.value = "0092792107\n0012345679\n0012345680\n-\n0012345682\n0012345683\n0012345684\n0012345685\n008\n009\n010\n011\n012\n013\n014\n015\n016\n017";
+
+                updateAllLineNumbers();
+                Object.values(dom.inputs).forEach(el => el.scrollTop = 0);
+                generatePreview(false);
+                saveState();
+                showToast('Contoh data dimuat.', 'info');
+            }
+
+            function clearData() {
+                const btnReset = document.getElementById('btn-reset');
+                if (btnReset.dataset.armed !== 'true') {
+                    btnReset.dataset.armed = 'true';
+                    btnReset.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Klik Lagi untuk Hapus';
+                    btnReset.classList.add('bg-red-600', 'text-white');
+                    btnReset.classList.remove('bg-white', 'text-red-600');
+
+                    clearTimeout(resetConfirmTimer);
+                    resetConfirmTimer = setTimeout(() => {
+                        btnReset.dataset.armed = 'false';
+                        btnReset.innerHTML = '<i class="fa-solid fa-trash"></i> Reset';
+                        btnReset.classList.remove('bg-red-600', 'text-white');
+                        btnReset.classList.add('bg-white', 'text-red-600');
+                    }, 3000);
+                    return;
+                }
+
+                clearTimeout(resetConfirmTimer);
+                btnReset.dataset.armed = 'false';
+                btnReset.innerHTML = '<i class="fa-solid fa-trash"></i> Reset';
+                btnReset.classList.remove('bg-red-600', 'text-white');
+                btnReset.classList.add('bg-white', 'text-red-600');
+
+                Object.values(dom.inputs).forEach(el => el.value = '');
+                updateAllLineNumbers();
+                generatePreview(false);
+                saveState();
+                showToast('Data berhasil dikosongkan.', 'info');
+            }
+
+            // --- EVENT BINDINGS ---
+            function bindEvents() {
+                Object.keys(dom.inputs).forEach(key => {
+                    const el = dom.inputs[key];
+                    el.addEventListener('input', () => {
+                        updateLineNumbers(key);
+                        schedulePreview(false);
+                    });
+                    el.addEventListener('scroll', () => handleSyncedScroll(key));
+                });
+
+                Object.values(dom.config).forEach(el => {
+                    el.addEventListener('change', () => {
+                        const recalc = el.dataset.recalc === 'true';
+                        generatePreview(recalc);
+                        saveState();
+                    });
+                });
+
+                dom.fileImport.addEventListener('change', handleFileImport);
+                document.getElementById('btn-template').addEventListener('click', downloadTemplateExcel);
+
+                document.getElementById('btn-preview').addEventListener('click', () => {
+                    generatePreview(false);
+                    showToast('Preview diperbarui.', 'info');
+                });
+                document.getElementById('btn-sample').addEventListener('click', loadSampleData);
+                document.getElementById('btn-reset').addEventListener('click', clearData);
+                document.getElementById('btn-docx').addEventListener('click', downloadDOCX);
+                document.getElementById('btn-pdf').addEventListener('click', downloadPDF);
+                document.getElementById('btn-print').addEventListener('click', () => {
+                    generatePreview(false);
+                    window.print();
+                });
+
+                window.addEventListener('beforeprint', () => generatePreview(false));
+            }
+
+            // --- INIT ---
+            function init() {
+                const hasSaved = loadState();
+                updateAllLineNumbers();
+                bindEvents();
+                generatePreview(!hasSaved || !dom.config.width.value);
+            }
+
+            return { init };
+        })();
+
+        document.addEventListener('DOMContentLoaded', LabelApp.init);
     </script>
 </body>
 
